@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compact Side-by-Side Calculator</title>
+<style>
+    /* ---------------------------------- */
+    /* BASIC STYLES & LAYOUT (SIDE-BY-SIDE) */
+    /* ---------------------------------- */
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #eef1f5;
+        margin: 0;
+        padding: 10px;
+    }
+
+    .container {
+        max-width: 500px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        font-size: 1.5em;
+        color: #1a1a1a;
+    }
+    
+    h3 {
+        font-size: 1.2em;
+    }
+
+    /* Flexbox for side-by-side layout (COMPACT) */
+    .flex-container {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap:wrap;
+    }
+
+    .section {
+        flex: 1 1 48%;
+        min-width: 320px;
+        background: #fcfcfc;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        text-align: center;
+        border: 1px solid #ddd;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .section:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    /* ---------------------------------- */
+    /* FORM & INTERACTIVE ELEMENT STYLES */
+    /* ---------------------------------- */
+    input {
+        width: 90%;
+        padding: 10px;
+        margin: 8px 0;
+        font-size: 14px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+        border-color: #007bff; 
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+    }
+
+    button {
+        width: 45%;
+        padding: 8px;
+        margin: 6px 3px;
+        font-size: 14px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        color: #fff;
+        transition: background 0.2s, transform 0.2s;
+    }
+    
+    .calculate-btn {
+        background: #007bff;
+    }
+    .calculate-btn:hover {
+        background: #0056b3;
+        transform: translateY(-1px);
+    }
+
+    .clear-btn {
+        background: #dc3545;
+    }
+
+    .clear-btn:hover {
+        background: #a71d2a;
+        transform: translateY(-1px);
+    }
+
+    /* ---------------------------------- */
+    /* RESULT & FEEDBACK STYLES */
+    /* ---------------------------------- */
+    .result {
+        margin-top: 15px;
+        font-size: 1em;
+        font-weight: 600;
+        color: #333;
+        text-align: left;
+        line-height: 1.5;
+        min-height: 50px;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+    }
+    
+    .error {
+        color: #dc3545;
+        font-weight: bold;
+        font-size: 1.1em;
+        animation: shake 0.5s;
+    }
+    
+    @keyframes shake {
+        0%, 100% {transform: translateX(0);}
+        20%, 60% {transform: translateX(-3px);}
+        40%, 80% {transform: translateX(3px);}
+    }
+
+    .instruction {
+        font-size: 0.8em;
+        color: #666;
+        margin-bottom: 5px;
+        font-style: italic;
+    }
+
+    /* --- NEW STYLES FOR MONEY HIGHLIGHT --- */
+    /* Light black background for Total Money */
+    .totalbackground {
+        background-color: #343a40; /* Darker background, feels closer to "light black" */
+        color: #ffffff; /* White text for contrast */
+        padding: 5px 10px;
+        border-radius: 5px;
+        display: inline-block; /* Only wraps content */
+        margin-top: 5px;
+        font-size: 1.1em;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>⏱️ Time & Money Calculator</h2>
+    
+    <div class="flex-container">
+        <div class="section">
+            <h3>Time Calculator</h3>
+            <p class="instruction">Time format: HH:MM + HH:MM</p>
+            <input type="text" id="timeInput" placeholder="HH:MM operations" aria-label="Time expression input">
+            <div>
+                <button class="calculate-btn" id="calculateTimeBtn">Calculate</button> 
+                <button class="clear-btn" id="clearTimeBtn">Clear</button>
+            </div>
+            <div class="result" id="timeResult">
+                Total Time: **0:00**<br>
+                Number of Entries: **0**
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Money Calculator</h3>
+            <p class="instruction">Time (HH:MM ) & Rate </p>
+            <input type="text" id="moneyTimeInput" placeholder="HH:MM " aria-label="Time expression for money calculation">
+            <input type="number" id="moneyRate" placeholder="Rate per hour (e.g., 2000)" step="0.01" aria-label="Rate per hour input">
+            <div>
+                <button class="calculate-btn" id="calculateMoneyBtn">Calculate</button>
+                <button class="clear-btn" id="clearMoneyBtn">Clear</button>
+            </div>
+            <div class="result" id="moneyResult">
+                Total Time (HH:MM): **0:00**<br>
+                Total Minutes: **0**<br>
+                <p>Rate per hour: **0.00**<br>Cost per minute: **0.0000**</p> 
+                <p class="totalbackground">Total Money: **0.00**</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- Helper functions ---
+function timeToMinutes(timeStr) {
+    const parts = timeStr.split(':');
+    if (parts.length !== 2) return NaN;
+    const hours = Number(parts[0]);
+    const minutes = Number(parts[1]);
+    if (isNaN(hours) || isNaN(minutes) || minutes < 0 || minutes > 59) return NaN;
+    return hours * 60 + minutes;
+}
+
+/**
+ * Parses and calculates a time expression and returns an object including the count.
+ * @returns {{totalMinutes: number, count: number}}
+ */
+function calculateTimeExpression(input) {
+    if (!input) return { totalMinutes: 0, count: 0 };
+    
+    // Regex: Matches an optional sign (+ or -), followed by optional spaces, 
+    // and then the HH:MM format (1+ digits for H, exactly 2 for M).
+    const regex = /([+\-])?\s*(\d+:\d{2})/g;
+    const tokens = input.match(regex);
+    let totalMinutes = 0;
+    let count = 0;
+    let error = false;
+
+    // Check for a single, un-tokenized time like "01:00"
+    if (!tokens || tokens.length === 0) {
+        if (input.match(/^\s*\d+:\d{2}\s*$/)) {
+            const minutes = timeToMinutes(input.trim());
+            return { totalMinutes: isNaN(minutes) ? NaN : minutes, count: isNaN(minutes) ? 0 : 1 };
+        }
+        return { totalMinutes: NaN, count: 0 };
+    }
+    
+    tokens.forEach((token, index) => {
+        token = token.trim();
+        let operator = '+', timeStr;
+        if (index === 0 && !token.startsWith('+') && !token.startsWith('-')) {
+            timeStr = token; 
+        } else if (token.startsWith('+') || token.startsWith('-')) {
+            operator = token[0];
+            timeStr = token.slice(1).trim();
+        } else {
+            error = true; 
+            return;
+        }
+
+        const minutes = timeToMinutes(timeStr);
+        if (isNaN(minutes)) { error = true; return; }
+        
+        totalMinutes += operator === '+' ? minutes : -minutes;
+        count++;
+    });
+
+    return { totalMinutes: error ? NaN : totalMinutes, count: error ? 0 : count };
+}
+
+function clearInputAndResult(timeId, rateId, resultId, defaultHtml) {
+    document.getElementById(timeId).value = '';
+    if (rateId) document.getElementById(rateId).value = '';
+    const resultDiv = document.getElementById(resultId);
+    resultDiv.innerHTML = defaultHtml;
+    resultDiv.classList.remove('error');
+}
+
+
+// --- Time Calculator Logic (Updated for count) ---
+function calculateTimeOnly() {
+    const input = document.getElementById('timeInput').value.trim();
+    const resultDiv = document.getElementById('timeResult');
+    const { totalMinutes, count } = calculateTimeExpression(input);
+
+    if (isNaN(totalMinutes) && input !== '') {
+        resultDiv.innerHTML = "❗ **Invalid time format or operation**";
+        resultDiv.classList.add('error');
+        return;
+    }
+    if (totalMinutes < 0) {
+        resultDiv.innerHTML = "❗ **Total time cannot be negative**";
+        resultDiv.classList.add('error');
+        return;
+    }
+    
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    
+    // Updated result display to include the count
+    resultDiv.innerHTML = 
+        `Total Time: ${hours}:${minutes.toString().padStart(2,'0')}<br>` +
+        `Number of Entries: ${count}`;
+    resultDiv.classList.remove('error');
+}
+
+
+// --- Money Calculator Logic ---
+function calculateMoney() {
+    const timeExpr = document.getElementById('moneyTimeInput').value.trim();
+    const rateInput = document.getElementById('moneyRate').value;
+    const resultDiv = document.getElementById('moneyResult');
+
+    const rate = parseFloat(rateInput);
+    const { totalMinutes } = calculateTimeExpression(timeExpr);
+    
+    // Validation
+    if (rateInput && (isNaN(rate) || rate < 0)) {
+        resultDiv.innerHTML = "❗ **Enter a valid, non-negative rate**";
+        resultDiv.classList.add('error');
+        return;
+    }
+    
+    if (timeExpr && isNaN(totalMinutes)) {
+        resultDiv.innerHTML = "❗ **Invalid time format or operation**";
+        resultDiv.classList.add('error');
+        return;
+    }
+    if (totalMinutes < 0) {
+        resultDiv.innerHTML = "❗ **Total time cannot be negative**";
+        resultDiv.classList.add('error');
+        return;
+    }
+    
+    const totalHoursDecimal = totalMinutes / 60;
+    const ratePerHour = rate || 0;
+    const totalMoney = totalHoursDecimal * ratePerHour;
+    
+    const moneyPerMinute = ratePerHour / 60;
+    
+    const finalHours = Math.floor(totalMinutes / 60);
+    const finalMinutes = totalMinutes % 60;
+    const timeFormatted = `${finalHours}:${String(finalMinutes).padStart(2,'0')}`;
+
+    const moneyPerHourDisplay = rate ? rate.toFixed(2) : '0.00';
+
+    // *** MODIFIED RESULT DISPLAY FOR HIGHLIGHTED TOTAL MONEY ***
+    resultDiv.innerHTML =
+        `Total Time (HH:MM): ${timeFormatted}<br>` +
+        `Total Minutes: ${totalMinutes}<br>` +
+        `<p>Rate per hour: ${moneyPerHourDisplay}<br>Cost per minute: ${moneyPerMinute.toFixed(4)}</p>` +
+        `<p class="totalbackground">Total Money: ${totalMoney.toFixed(2)}</p>`;
+    resultDiv.classList.remove('error');
+}
+
+// --- Setup Event Listeners on Load ---
+document.addEventListener('DOMContentLoaded', () => {
+    
+    // 1. Live Calculation (Input Events)
+    document.getElementById('timeInput').addEventListener('input', calculateTimeOnly);
+    document.getElementById('moneyTimeInput').addEventListener('input', calculateMoney);
+    document.getElementById('moneyRate').addEventListener('input', calculateMoney);
+
+    // 2. Clear Buttons
+    document.getElementById('clearTimeBtn').addEventListener('click', () => {
+        clearInputAndResult('timeInput', null, 'timeResult', 'Total Time: 0:00<br>Number of Entries: 0');
+        calculateTimeOnly();
+    });
+
+    document.getElementById('clearMoneyBtn').addEventListener('click', () => {
+        // Updated default HTML for the money result structure
+        clearInputAndResult('moneyTimeInput', 'moneyRate', 'moneyResult', 
+            'Total Time (HH:MM): 0:00<br>Total Minutes: 0<br><p>Rate per hour: 0.00<br>Cost per minute: 0.0000</p><p class="totalbackground">Total Money: 0.00</p>');
+        calculateMoney();
+    });
+    
+    // 3. Explicit Calculate Buttons
+    document.getElementById('calculateTimeBtn').addEventListener('click', calculateTimeOnly);
+    document.getElementById('calculateMoneyBtn').addEventListener('click', calculateMoney);
+
+    // 4. Enter Key Functionality
+    document.getElementById('timeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { calculateTimeOnly(); }
+    });
+    document.getElementById('moneyTimeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { 
+            const rateInput = document.getElementById('moneyRate');
+            if (rateInput.value.trim() === '') {
+                rateInput.focus();
+            } else {
+                calculateMoney();
+            }
+        }
+    });
+    document.getElementById('moneyRate').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { calculateMoney(); }
+    });
+    
+    // Initialize results on load
+    calculateTimeOnly();
+    calculateMoney();
+});
+
+</script>
+</body>
+</html>
