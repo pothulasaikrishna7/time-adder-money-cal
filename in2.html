@@ -1,0 +1,945 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time & Money Calculator</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #eef1f5;
+        margin: 0;
+        padding: 10px;
+    }
+
+    .container {
+        max-width: 550px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        font-size: 1.5em;
+        color: #1a1a1a;
+    }
+
+    h3 {
+        font-size: 1.2em;
+    }
+
+    .flex-container {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .section {
+        flex: 1 1 48%;
+        min-width: 280px;
+        background: #fcfcfc;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        text-align: center;
+        border: 1px solid #ddd;
+    }
+
+    input, select {
+        box-sizing: border-box;
+        width: 90%;
+        padding: 10px;
+        margin: 8px 0;
+        font-size: 14px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    input:focus, select:focus {
+        border-color: #007bff;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0,123,255,0.2);
+    }
+
+    /* Time mode selector */
+
+    .mode-label {
+        display: block;
+        font-weight: 600;
+        margin: 12px 0 5px;
+        color: #333;
+    }
+
+    #timeMode {
+        width: 90%;
+        background: white;
+        cursor: pointer;
+    }
+
+    /* Time entries */
+
+    #timeFields {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-height: 280px;
+        overflow-y: auto;
+        padding: 5px 0;
+    }
+
+    .time-entry {
+        width: 90%;
+        margin-bottom: 8px;
+        padding: 5px;
+        background: #f8f9fa;
+        border-radius: 7px;
+    }
+
+    .time-entry-label {
+        font-size: 12px;
+        color: #666;
+        text-align: left;
+        margin-left: 3px;
+    }
+
+    .time-inputs {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        justify-content: center;
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .time-field {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .time-field input {
+        width: 100%;
+        text-align: center;
+        margin: 5px 0;
+    }
+
+    .time-field label {
+        display: block;
+        font-size: 0.9em;
+        margin-top: 2px;
+        color: #222;
+    }
+
+    /* Buttons */
+
+    button {
+        width: 45%;
+        padding: 9px;
+        margin: 6px 3px;
+        font-size: 14px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        color: white;
+        transition: background 0.2s;
+    }
+
+    .calculate-btn {
+        background: #007bff;
+    }
+
+    .calculate-btn:hover {
+        background: #0056b3;
+    }
+
+    .clear-btn {
+        background: #dc3545;
+    }
+
+    .clear-btn:hover {
+        background: #a71d2a;
+    }
+
+    .result {
+        margin-top: 15px;
+        font-size: 1em;
+        font-weight: 600;
+        color: #333;
+        text-align: left;
+        line-height: 1.7;
+        min-height: 50px;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+    }
+
+    .error {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .instruction {
+        font-size: 0.8em;
+        color: #666;
+        margin-bottom: 5px;
+        font-style: italic;
+    }
+
+    .totalbackground {
+        background-color: #343a40;
+        color: #fff;
+        padding: 8px 10px;
+        border-radius: 5px;
+        display: inline-block;
+        margin-top: 5px;
+        font-size: 1.1em;
+        font-weight: bold;
+    }
+
+    .operation-info {
+        font-size: 12px;
+        color: #666;
+        margin: 8px 0;
+    }
+
+    @media (max-width: 360px) {
+        .container {
+            padding: 12px;
+        }
+
+        .section {
+            min-width: 240px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>⏱️ Time & Money Calculator</h2>
+
+    <div class="flex-container">
+
+        <!-- TIME CALCULATOR -->
+
+        <div class="section">
+
+            <h3>సమయం లెక్క</h3>
+
+            <p class="instruction">
+                గంటలు మరియు నిమిషాలు నమోదు చేయండి.
+            </p>
+
+            <label class="mode-label" for="timeMode">
+                
+            </label>
+
+            <select id="timeMode">
+                <option value="addition">కలపండి (+)</option>
+                <option value="subtraction">తీసివేయండి (-)</option>
+            </select>
+
+            <p class="operation-info" id="operationInfo">
+                అన్ని సమయ నమోదులను ఒకదాని తర్వాత ఒకటి ప్రవేశించండి
+            </p>
+
+            <div id="timeFields">
+
+                <div class="time-entry">
+
+                    <div class="time-entry-label">సమయం</div>
+
+                    <div class="time-inputs">
+
+                        <div class="time-field">
+                            <input type="number"
+                                   class="time-hours"
+                                   placeholder="0"
+                                   min="0"
+                                   step="1"
+                                   aria-label="Hours">
+                            <label>గంటలను నమోదు చేయండి</label>
+                        </div>
+
+                        <div class="time-field">
+                            <input type="number"
+                                   class="time-minutes"
+                                   placeholder="0"
+                                   min="0"
+                                   max="59"
+                                   step="1"
+                                   aria-label="Minutes">
+                            <label>నిమిషాలను నమోదు చేయండి</label>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div>
+                <button class="calculate-btn" id="calculateTimeBtn">
+                    లెక్కించండి
+                </button>
+
+                <button class="clear-btn" id="clearTimeBtn">
+                   అంతా తీసేయండి
+                </button>
+            </div>
+
+            <div class="result" id="timeResult">
+                మొత్తం సమయం: <strong>0:00</strong><br>
+                మొత్తం నిమిషాలు: <strong>0</strong><br>
+                నమోదుల సంఖ్య: <strong>0</strong>
+            </div>
+
+        </div>
+
+
+        <!-- MONEY CALCULATOR -->
+
+        <div class="section">
+
+            <h3>డబ్బు లెక్క</h3>
+
+            <p class="instruction">
+                సమయాన్ని గంటలు మరియు నిమిషాలుగా నమోదు చేయండి.
+            </p> 
+
+            <div class="time-inputs">
+
+                <div class="time-field">
+                    <input type="number"
+                           id="moneyHours"
+                           placeholder="0"
+                           min="0"
+                           step="1"
+                           aria-label="Hours">
+
+                    <label for="moneyHours">గంటలను నమోదు చేయండి</label>
+                </div>
+
+                <div class="time-field">
+                    <input type="number"
+                           id="moneyMinutes"
+                           placeholder="0"
+                           min="0"
+                           max="59"
+                           step="1"
+                           aria-label="Minutes">
+
+                    <label for="moneyMinutes">నిమిషాలను నమోదు చేయండి</label>
+                </div>
+
+            </div>
+
+            <input type="number"
+                   id="moneyRate"
+                   placeholder="గంటకు రేటు ఎంత (ఉదాహరణ, 2000)"
+                   min="0"
+                   step="0.01"
+                   aria-label="Rate per hour">
+
+            <div>
+                <button class="calculate-btn" id="calculateMoneyBtn">
+                    Calculate
+                </button>
+
+                <button class="clear-btn" id="clearMoneyBtn">
+                    Clear
+                </button>
+            </div>
+
+            <div class="result" id="moneyResult">
+
+                Total Time (HH:MM): <strong>0:00</strong><br>
+                Total Minutes: <strong>0</strong><br>
+
+                <p>
+                    Rate per hour: <strong>0.00</strong><br>
+                    Cost per minute: <strong>0.0000</strong>
+                </p>
+
+                <p class="totalbackground">
+                    Total Money: 0.00
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+
+// ============================================
+// TIME CALCULATOR
+// ============================================
+
+// Get all time entries
+
+function getTimeEntries() {
+    return [...document.querySelectorAll('.time-entry')];
+}
+
+
+// Create a new Hours and Minutes pair
+
+function addTimeField() {
+
+    const container = document.getElementById('timeFields');
+
+    const entry = document.createElement('div');
+
+    entry.className = 'time-entry';
+
+    const entryNumber = getTimeEntries().length + 1;
+
+    entry.innerHTML = `
+
+        <div class="time-entry-label">
+            సమయం ${entryNumber}
+        </div>
+
+        <div class="time-inputs">
+
+            <div class="time-field">
+                <input type="number"
+                       class="time-hours"
+                       placeholder="0"
+                       min="0"
+                       step="1"
+                       aria-label="Hours">
+                <label>గంటలను నమోదు చేయండి</label>
+            </div>
+
+            <div class="time-field">
+                <input type="number"
+                       class="time-minutes"
+                       placeholder="0"
+                       min="0"
+                       max="59"
+                       step="1"
+                       aria-label="Minutes">
+                <label>నిమిషాలను నమోదు చేయండి</label>
+            </div>
+
+        </div>
+    `;
+
+    container.appendChild(entry);
+}
+
+
+// Automatically add new entry
+
+function handleTimeFieldInput(event) {
+
+    const entry = event.target.closest('.time-entry');
+
+    const hours = entry.querySelector('.time-hours').value;
+    const minutes = entry.querySelector('.time-minutes').value;
+
+    const entries = getTimeEntries();
+
+    const lastEntry = entries[entries.length - 1];
+
+    if (entry === lastEntry &&
+        (hours !== '' || minutes !== '')) {
+
+        if (!entry.dataset.added) {
+
+            entry.dataset.added = 'true';
+
+            addTimeField();
+        }
+    }
+
+    calculateTime();
+}
+
+
+// Convert hours and minutes into total minutes
+
+function getEntryMinutes(entry) {
+
+    const hoursInput = entry.querySelector('.time-hours').value;
+    const minutesInput = entry.querySelector('.time-minutes').value;
+
+    const hours = hoursInput === '' ? 0 : Number(hoursInput);
+    const minutes = minutesInput === '' ? 0 : Number(minutesInput);
+
+    if (!Number.isInteger(hours) || hours < 0) {
+        return { error: 'Enter valid non-negative whole hours.' };
+    }
+
+    if (!Number.isInteger(minutes) ||
+        minutes < 0 ||
+        minutes > 60) {
+
+        return { error: 'నిమిషాలు 0 మరియు 60 మధ్య ఉండాలి' };
+    }
+
+    const hasValue = hoursInput !== '' || minutesInput !== '';
+
+    return {
+        total: (hours * 60) + minutes,
+        hasValue: hasValue
+    };
+}
+
+
+// Calculate addition and subtraction
+
+function calculateTime() {
+
+    const resultDiv = document.getElementById('timeResult');
+
+    const mode = document.getElementById('timeMode').value;
+
+    const entries = getTimeEntries();
+
+    let values = [];
+    let count = 0;
+
+    for (const entry of entries) {
+
+        const result = getEntryMinutes(entry);
+
+        if (result.error) {
+
+            resultDiv.textContent = '❗ ' + result.error;
+
+            resultDiv.classList.add('error');
+
+            return;
+        }
+
+        if (result.hasValue) {
+
+            values.push(result.total);
+
+            count++;
+        }
+    }
+
+
+    // ADDITION
+
+    let totalMinutes = 0;
+
+    if (mode === 'addition') {
+
+        totalMinutes = values.reduce(
+            (total, value) => total + value, 0
+        );
+
+    }
+
+
+    // SUBTRACTION
+    // First entry - second entry - third entry ...
+
+    else if (mode === 'subtraction') {
+
+        if (values.length > 0) {
+
+            totalMinutes = values[0];
+
+            for (let i = 1; i < values.length; i++) {
+
+                totalMinutes -= values[i];
+
+            }
+        }
+    }
+
+
+    // Format result
+
+    const isNegative = totalMinutes < 0;
+
+    const absoluteMinutes = Math.abs(totalMinutes);
+
+    const hours = Math.floor(absoluteMinutes / 60);
+
+    const minutes = absoluteMinutes % 60;
+
+    const formattedTime =
+        (isNegative ? '-' : '') +
+        hours + ':' +
+        String(minutes).padStart(2, '0');
+
+
+    resultDiv.innerHTML = `
+
+        మొత్తం సమయం: <strong>${formattedTime}</strong><br>
+
+        మొత్తం నిమిషాలు: <strong>${totalMinutes}</strong><br>
+
+        నమోదుల సంఖ్య: <strong>${count}</strong>
+
+    `;
+
+    resultDiv.classList.remove('error');
+}
+
+
+// Change operation information
+
+function updateOperationInfo() {
+
+    const mode = document.getElementById('timeMode').value;
+
+    const info = document.getElementById('operationInfo');
+
+    if (mode === 'addition') {
+
+        info.textContent =
+            'Add all time entries together (+).';
+
+    } else {
+
+        info.textContent =
+            'First entry - second entry - third entry (-).';
+    }
+
+    calculateTime();
+}
+
+
+// Clear Time Calculator
+
+function clearTime() {
+
+    const container = document.getElementById('timeFields');
+
+    container.innerHTML = `
+
+        <div class="time-entry">
+
+            <div class="time-entry-label">Entry 1</div>
+
+            <div class="time-inputs">
+
+                <div class="time-field">
+                    <input type="number"
+                           class="time-hours"
+                           placeholder="0"
+                           min="0"
+                           step="1">
+                    <label>Hours</label>
+                </div>
+
+                <div class="time-field">
+                    <input type="number"
+                           class="time-minutes"
+                           placeholder="0"
+                           min="0"
+                           max="59"
+                           step="1">
+                    <label>Minutes</label>
+                </div>
+
+            </div>
+        </div>
+    `;
+
+    document.getElementById('timeMode').value = 'addition';
+
+    updateOperationInfo();
+}
+
+
+// ============================================
+// MONEY CALCULATOR
+// ============================================
+
+function calculateMoney() {
+
+    const hoursInput =
+        document.getElementById('moneyHours').value.trim();
+
+    const minutesInput =
+        document.getElementById('moneyMinutes').value.trim();
+
+    const rateInput =
+        document.getElementById('moneyRate').value.trim();
+
+    const resultDiv = document.getElementById('moneyResult');
+
+    const hours = hoursInput === '' ? 0 : Number(hoursInput);
+
+    const minutes = minutesInput === '' ? 0 : Number(minutesInput);
+
+    const rate = rateInput === '' ? 0 : Number(rateInput);
+
+
+    if (!Number.isInteger(hours) || hours < 0) {
+
+        resultDiv.textContent =
+            '❗ Enter valid non-negative whole hours';
+
+        resultDiv.classList.add('error');
+
+        return;
+    }
+
+
+    if (!Number.isInteger(minutes) ||
+        minutes < 0 ||
+        minutes > 60) {
+
+        resultDiv.textContent =
+            '❗ నిమిషాలు 0 మరియు 60 మధ్య ఉండాలి';
+
+        resultDiv.classList.add('error');
+
+        return;
+    }
+
+
+    if (!Number.isFinite(rate) || rate < 0) {
+
+        resultDiv.textContent =
+            '❗ Enter a valid, non-negative rate';
+
+        resultDiv.classList.add('error');
+
+        return;
+    }
+
+
+    const totalMinutes = (hours * 60) + minutes;
+
+    const totalMoney = (totalMinutes / 60) * rate;
+
+    const moneyPerMinute = rate / 60;
+
+    const formattedHours = Math.floor(totalMinutes / 60);
+
+    const formattedMinutes = totalMinutes % 60;
+
+
+    resultDiv.innerHTML = `
+
+        మొత్తం సమయం (HH:MM):
+        <strong>${formattedHours}:${String(formattedMinutes).padStart(2, '0')}</strong><br>
+
+        మొత్తం నిమిషాలు: <strong>${totalMinutes}</strong><br>
+
+        <p>
+            గంటకు రేటు ఎంత: <strong>${rate.toFixed(2)}</strong><br>
+
+            నిమిషానికి రేటు ఎంత: <strong>${moneyPerMinute.toFixed(4)}</strong>
+        </p>
+
+        <p class="totalbackground">
+            మొత్తం డబ్బు: ${totalMoney.toFixed(2)}
+        </p>
+
+    `;
+
+    resultDiv.classList.remove('error');
+}
+
+
+// Clear Money Calculator
+
+function clearMoney() {
+
+    document.getElementById('moneyHours').value = '';
+
+    document.getElementById('moneyMinutes').value = '';
+
+    document.getElementById('moneyRate').value = '';
+
+    calculateMoney();
+}
+
+
+// ============================================
+// EVENT LISTENERS
+// ============================================
+
+document.addEventListener('DOMContentLoaded', function() {
+
+
+    // Time field input (event delegation)
+
+    document.getElementById('timeFields').addEventListener(
+        'input',
+        handleTimeFieldInput
+    );
+
+
+    // Time mode change
+
+    document.getElementById('timeMode').addEventListener(
+        'change',
+        updateOperationInfo
+    );
+
+
+    // Time Calculate button
+
+    document.getElementById('calculateTimeBtn').addEventListener(
+        'click',
+        calculateTime
+    );
+
+
+    // Time Clear button
+
+    document.getElementById('clearTimeBtn').addEventListener(
+        'click',
+        clearTime
+    );
+
+
+    // Time Enter-key navigation
+
+    document.getElementById('timeFields').addEventListener(
+        'keydown',
+        function(event) {
+
+            if (event.key !== 'Enter') return;
+
+            event.preventDefault();
+
+            const entry = event.target.closest('.time-entry');
+
+            if (!entry) return;
+
+            const hours = entry.querySelector('.time-hours');
+
+            const minutes = entry.querySelector('.time-minutes');
+
+            if (event.target === hours) {
+
+                minutes.focus();
+
+            } else {
+
+                const entries = getTimeEntries();
+
+                const index = entries.indexOf(entry);
+
+                if (index === entries.length - 1) {
+
+                    if (!entry.dataset.added) {
+
+                        addTimeField();
+
+                    }
+
+                    getTimeEntries().at(-1)
+                        .querySelector('.time-hours').focus();
+
+                } else {
+
+                    entries[index + 1]
+                        .querySelector('.time-hours').focus();
+
+                }
+            }
+
+            calculateTime();
+        }
+    );
+
+
+    // Money input automatic calculation
+
+    ['moneyHours', 'moneyMinutes', 'moneyRate'].forEach(id => {
+
+        document.getElementById(id).addEventListener(
+            'input',
+            calculateMoney
+        );
+
+    });
+
+
+    // Money Calculate button
+
+    document.getElementById('calculateMoneyBtn').addEventListener(
+        'click',
+        calculateMoney
+    );
+
+
+    // Money Clear button
+
+    document.getElementById('clearMoneyBtn').addEventListener(
+        'click',
+        clearMoney
+    );
+
+
+    // Money Enter navigation
+
+    document.getElementById('moneyHours').addEventListener(
+        'keydown',
+        event => {
+
+            if (event.key === 'Enter') {
+
+                document.getElementById('moneyMinutes').focus();
+
+            }
+        }
+    );
+
+
+    document.getElementById('moneyMinutes').addEventListener(
+        'keydown',
+        event => {
+
+            if (event.key === 'Enter') {
+
+                document.getElementById('moneyRate').focus();
+
+            }
+        }
+    );
+
+
+    document.getElementById('moneyRate').addEventListener(
+        'keydown',
+        event => {
+
+            if (event.key === 'Enter') {
+
+                calculateMoney();
+
+            }
+        }
+    );
+
+
+    // Initial calculations
+
+    calculateTime();
+
+    calculateMoney();
+
+});
+
+</script>
+
+</body>
+</html>
